@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>わりっと</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',Meiryo,sans-serif;background:#f5f5f3;color:#1a1a1a;padding:16px}
+.container{max-width:600px;margin:0 auto}
+h1{font-size:18px;font-weight:500;margin-bottom:16px}
+.card{background:#fff;border:1px solid rgba(0,0,0,0.1);border-radius:12px;padding:16px;margin-bottom:12px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.metric{background:#f5f5f3;border-radius:8px;padding:12px}
+.mlabel{font-size:12px;color:#666;margin-bottom:4px}
+.mval{font-size:20px;font-weight:500}
+.sec{font-size:11px;font-weight:600;color:#888;margin-bottom:10px;letter-spacing:.05em}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.06);font-size:14px}
+.row:last-child{border-bottom:none}
+.chd{font-size:12px;color:#999;margin-bottom:6px}
+input{font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px;width:100%;background:#fff;color:#1a1a1a;-webkit-appearance:none;appearance:none;display:block}
+button.abtn{display:block;background:#f0f0ee;border:1px solid #ccc;border-radius:8px;padding:10px 16px;font-size:15px;color:#1a1a1a;cursor:pointer;-webkit-appearance:none;appearance:none}
+button.dbtn{display:block;width:100%;background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;font-size:15px;color:#888;cursor:pointer;-webkit-appearance:none;appearance:none}
+.pgrid{display:grid;grid-template-columns:1fr 70px 50px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.06)}
+.pgrid:last-child{border-bottom:none}
+.rgrid{display:grid;grid-template-columns:80px 1fr 56px 50px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.06)}
+.rgrid:last-child{border-bottom:none}
+.hrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.gbadge{background:#dcfce7;color:#166534;font-size:12px;padding:3px 8px;border-radius:6px;font-weight:500}
+.rbadge{background:#fef2f2;color:#991b1b;font-size:12px;padding:3px 8px;border-radius:6px;font-weight:500}
+.cdtl{font-size:13px;color:#555;padding:7px 0;border-bottom:1px solid rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center}
+.cdtl:last-child{border-bottom:none}
+.sok{background:#f0fdf4;color:#166534;border-radius:8px;padding:10px;font-size:14px;font-weight:500;margin-top:10px}
+.sng{background:#fef2f2;color:#991b1b;border-radius:8px;padding:10px;font-size:14px;font-weight:500;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>わりっと</h1>
+
+<div class="metrics">
+  <div class="metric"><div class="mlabel">合計金額</div><div class="mval" id="d-total">—</div></div>
+  <div class="metric"><div class="mlabel">人数</div><div class="mval" id="d-people">—</div></div>
+  <div class="metric"><div class="mlabel">一人当たり</div><div class="mval" id="d-per">—</div></div>
+  <div class="metric"><div class="mlabel">集金合計</div><div class="mval" id="d-col">—</div></div>
+</div>
+
+<div class="card">
+  <div class="sec">基本設定</div>
+  <div style="display:flex;gap:10px">
+    <div style="flex:1"><div class="chd">合計金額</div><input type="text" inputmode="numeric" id="total" value="62000"></div>
+    <div style="width:80px"><div class="chd">人数</div><input type="text" inputmode="numeric" id="people" value="9"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="hrow">
+    <div class="sec" style="margin:0">支払い方法</div>
+    <button type="button" class="abtn" id="btn-add-pay">＋ 追加</button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 70px 50px;gap:8px" class="chd">
+    <span>支払額</span><span>人数</span><span></span>
+  </div>
+  <div id="pay-list"></div>
+  <div style="margin-top:12px;border-top:1px solid rgba(0,0,0,0.06);padding-top:10px">
+    <div class="row"><span style="color:#666">集金合計</span><span id="s-col" style="font-weight:500">—</span></div>
+    <div style="padding:8px 0 4px;font-size:14px;color:#666">おつり内訳</div>
+    <div id="c-detail"></div>
+    <div class="row" style="border-top:1px solid rgba(0,0,0,0.06);margin-top:4px"><span style="color:#666">おつり合計</span><span id="s-change" style="font-weight:500">—</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="hrow">
+    <div class="sec" style="margin:0">領収書が必要な人</div>
+    <button type="button" class="abtn" id="btn-add-rcpt">＋ 追加</button>
+  </div>
+  <div style="display:grid;grid-template-columns:80px 1fr 56px 50px;gap:8px" class="chd">
+    <span>名前</span><span>金額</span><span>枚数</span><span></span>
+  </div>
+  <div id="rcpt-list"></div>
+  <div style="margin-top:12px;border-top:1px solid rgba(0,0,0,0.06);padding-top:10px">
+    <div class="row"><span style="color:#666">領収書合計</span><span id="r-total" style="font-weight:500">¥0</span></div>
+  </div>
+  <div id="r-status"></div>
+</div>
+</div>
+
+<script>
+var pays = [{a:7000,c:8},{a:10000,c:1}];
+var rcpts = [{n:'',a:0,c:1}];
+
+function fmt(n){ return '¥'+Math.round(n).toLocaleString('ja-JP'); }
+function iv(id){ return parseInt(document.getElementById(id).value.replace(/[^0-9]/g,''))||0; }
+function gi(id){ return document.getElementById(id); }
+
+function readPays(){
+  var rows = gi('pay-list').querySelectorAll('.pgrid');
+  for(var i=0;i<rows.length;i++){
+    var ins = rows[i].querySelectorAll('input');
+    if(ins.length>=2){
+      pays[i].a = parseInt(ins[0].value.replace(/[^0-9]/g,''))||0;
+      pays[i].c = parseInt(ins[1].value.replace(/[^0-9]/g,''))||0;
+    }
+  }
+}
+
+function readRcpts(){
+  var rows = gi('rcpt-list').querySelectorAll('.rgrid');
+  for(var i=0;i<rows.length;i++){
+    var ins = rows[i].querySelectorAll('input');
+    if(ins.length>=3){
+      rcpts[i].n = ins[0].value;
+      rcpts[i].a = parseInt(ins[1].value.replace(/[^0-9]/g,''))||0;
+      rcpts[i].c = parseInt(ins[2].value.replace(/[^0-9]/g,''))||1;
+    }
+  }
+}
+
+function doCalc(){
+  readPays();
+  var total=iv('total'), people=iv('people')||1, per=total/people;
+  gi('d-total').textContent=fmt(total);
+  gi('d-people').textContent=people+'人';
+  gi('d-per').textContent=fmt(per);
+
+  var col=0,chg=0,html='';
+  for(var i=0;i<pays.length;i++){
+    col+=pays[i].a*pays[i].c;
+    var d=pays[i].a-per;
+    chg+=d*pays[i].c;
+    if(pays[i].c<=0) continue;
+    var lbl=pays[i].c+'人';
+    if(d>0.5) html+='<div class="cdtl"><span>'+fmt(pays[i].a)+' × '+lbl+'</span><span class="gbadge">1人 '+fmt(Math.round(d))+' 返す</span></div>';
+    else if(d<-0.5) html+='<div class="cdtl"><span>'+fmt(pays[i].a)+' × '+lbl+'</span><span class="rbadge">1人 '+fmt(Math.round(-d))+' 不足</span></div>';
+    else html+='<div class="cdtl"><span>'+fmt(pays[i].a)+' × '+lbl+'</span><span style="color:#aaa">ぴったり</span></div>';
+  }
+  gi('d-col').textContent=fmt(col);
+  gi('s-col').textContent=fmt(col);
+  gi('c-detail').innerHTML=html;
+  var ce=gi('s-change');
+  if(chg>0.5){ce.textContent=fmt(Math.round(chg))+' 返す';ce.style.color='#166534';}
+  else if(chg<-0.5){ce.textContent=fmt(Math.round(-chg))+' 不足';ce.style.color='#991b1b';}
+  else{ce.textContent='ぴったり';ce.style.color='#888';}
+  doCalcRcpt();
+}
+
+function doCalcRcpt(){
+  readRcpts();
+  var total=iv('total'),rt=0;
+  for(var i=0;i<rcpts.length;i++) rt+=rcpts[i].a*rcpts[i].c;
+  gi('r-total').textContent=fmt(rt);
+  var se=gi('r-status');
+  if(rt===0){se.innerHTML='';return;}
+  var ok=rt<=total,diff=Math.abs(total-rt);
+  se.innerHTML=ok?'<div class="sok">OK — 合計以下です（差額 '+fmt(diff)+' 余り）</div>'
+               :'<div class="sng">超過 — 合計を '+fmt(diff)+' 上回っています</div>';
+}
+
+function renderPays(){
+  var el=gi('pay-list');
+  el.innerHTML='';
+  for(var i=0;i<pays.length;i++){
+    var div=document.createElement('div');
+    div.className='pgrid';
+
+    var i1=document.createElement('input');
+    i1.type='text'; i1.inputMode='numeric'; i1.value=pays[i].a;
+    i1.addEventListener('input',doCalc);
+
+    var i2=document.createElement('input');
+    i2.type='text'; i2.inputMode='numeric'; i2.value=pays[i].c;
+    i2.addEventListener('input',doCalc);
+
+    var btn=document.createElement('button');
+    btn.type='button'; btn.className='dbtn'; btn.textContent='×';
+    btn.setAttribute('data-i',i);
+    btn.addEventListener('click',function(){
+      readPays();
+      pays.splice(parseInt(this.getAttribute('data-i')),1);
+      renderPays();
+    });
+
+    div.appendChild(i1); div.appendChild(i2); div.appendChild(btn);
+    el.appendChild(div);
+  }
+  doCalc();
+}
+
+function renderRcpts(){
+  var el=gi('rcpt-list');
+  el.innerHTML='';
+  for(var i=0;i<rcpts.length;i++){
+    var div=document.createElement('div');
+    div.className='rgrid';
+
+    var i1=document.createElement('input');
+    i1.type='text'; i1.placeholder='名前'; i1.value=rcpts[i].n;
+    i1.addEventListener('input',doCalcRcpt);
+
+    var i2=document.createElement('input');
+    i2.type='text'; i2.inputMode='numeric'; i2.value=rcpts[i].a||'';
+    i2.addEventListener('input',doCalcRcpt);
+
+    var i3=document.createElement('input');
+    i3.type='text'; i3.inputMode='numeric'; i3.value=rcpts[i].c;
+    i3.addEventListener('input',doCalcRcpt);
+
+    var btn=document.createElement('button');
+    btn.type='button'; btn.className='dbtn'; btn.textContent='×';
+    btn.setAttribute('data-i',i);
+    btn.addEventListener('click',function(){
+      readRcpts();
+      rcpts.splice(parseInt(this.getAttribute('data-i')),1);
+      renderRcpts();
+    });
+
+    div.appendChild(i1); div.appendChild(i2); div.appendChild(i3); div.appendChild(btn);
+    el.appendChild(div);
+  }
+  doCalcRcpt();
+}
+
+gi('total').addEventListener('input',doCalc);
+gi('people').addEventListener('input',doCalc);
+gi('btn-add-pay').addEventListener('click',function(){ readPays(); pays.push({a:5000,c:1}); renderPays(); });
+gi('btn-add-rcpt').addEventListener('click',function(){ readRcpts(); rcpts.push({n:'',a:0,c:1}); renderRcpts(); });
+
+renderPays();
+renderRcpts();
+</script>
+</body>
+</html>
